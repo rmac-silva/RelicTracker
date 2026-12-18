@@ -200,6 +200,13 @@ SERE_TALON | Played [blue]{0}[/blue] [purple]Wishes[/purple].
 TOASTY_MITTENS | Gained [blue]{0}[/blue] [gold]Strength[/gold].
 PAELS_HORN | Played [blue]{0}[/blue] [gold]Relax[/gold] cards.
 TANXS_WHISTLE | Played [gold]Whistle[/gold] [blue]{0}[/blue] times.
+OCARINA| Added [blue]{0}[/blue] cards.
+FERTILIZER| Gained [blue]{0}[/blue] [gold]Strength[/gold].
+EXERCISE_MAT| Gained [blue]{0}[/blue] [gold]Stretch[/gold].
+WHITTLING_KNIFE| Gained [blue]{0}[/blue] [gold]Aim[/gold].
+TWINE| Gained [blue]{0}[/blue] [gold]Block[/gold].
+BRONZE_SCALES| Dealt [blue]{0}[/blue] damage.
+CONDUCTORS_BATON| Triggered [blue]{0}[/blue] times.
 // EXCLUDED RELICS - These relics do not have a label, they will be ignored. I recommend leaving it as is.
 KALEIDOSCOPE |
 SILKEN_TRESS |
@@ -284,6 +291,5 @@ UNSETTLING_LAMP |
 PAPER_KRANE |
 PAPER_PHROG |
 UNDYING_SIGIL |
-BRONZE_SCALES |
 NEOWS_SACRIFICE |
 DOWSING_ROD |

@@ -50,8 +50,14 @@ public static class VelvetChokerRegretPatch
 {
     private static int roundCounter = -1;
     private static int _lastCombatId = -1;
+    
+    private static readonly MethodInfo ShouldPreventCardPlayGetter =
+    AccessTools.PropertyGetter(typeof(VelvetChoker), "ShouldPreventCardPlay")
+    ?? throw new MissingMemberException(
+        typeof(VelvetChoker).FullName,
+        "ShouldPreventCardPlay"
+    );
 
-    private static readonly FieldInfo CardsPlayedThisTurnField = AccessTools.Field(typeof(VelvetChoker), "_cardsPlayedThisTurn");
     static void Postfix(VelvetChoker __instance, CardModel card, AutoPlayType _)
     {
         if (card.Owner != __instance.Owner)
@@ -70,9 +76,10 @@ public static class VelvetChokerRegretPatch
             roundCounter = -1; // Reset for the new fight
         }
 
-        int CardsPlayedThisTurn = (int)CardsPlayedThisTurnField.GetValue(__instance);
+        bool shouldPreventCardPlay =
+            (bool)ShouldPreventCardPlayGetter.Invoke(__instance, null)!;
         
-        if(CardsPlayedThisTurn >= __instance.DynamicVars.Cards.IntValue && roundCounter != __instance.Owner.Creature.CombatState.RoundNumber)
+        if(shouldPreventCardPlay && roundCounter != __instance.Owner.Creature.CombatState.RoundNumber)
         {
             roundCounter = __instance.Owner.Creature.CombatState.RoundNumber;
             RelicStatCache.RecordCustomStat(

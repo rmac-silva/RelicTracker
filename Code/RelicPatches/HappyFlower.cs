@@ -1,28 +1,56 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Models.Relics;
 
-[HarmonyPatch(typeof(HappyFlower), nameof(HappyFlower.AfterSideTurnStart))]
+[HarmonyPatch]
 public static class HappyFlowerPatch
 {
-    private static readonly System.Reflection.FieldInfo TurnsSeenField = AccessTools.Field(
-        typeof(HappyFlower),
-        "_turnsSeen"
-    );
-    static void Postfix(HappyFlower __instance, CombatSide side, CombatState combatState)
-    {
-        if (CombatManager.Instance == null || !CombatManager.Instance.IsInProgress) return;
-        if (side == __instance.Owner.Creature.Side)
-        {
-            
-            int turnsSeen = (int)TurnsSeenField.GetValue(__instance);
+    private static readonly Type? TargetType = AccessTools.TypeByName("HappyFlower");
 
-            if (turnsSeen == 0)
+    private static readonly FieldInfo? TurnsSeenField = TargetType != null
+        ? AccessTools.Field(TargetType, "_turnsSeen")
+        : null;
+
+    static MethodBase? TargetMethod()
+    {
+        if (TargetType == null)
+            return null;
+
+        return AccessTools.Method(
+            TargetType,
+            nameof(HappyFlower.AfterSideTurnStart),
+            new[] { typeof(CombatSide), typeof(IReadOnlyList<Creature>), typeof(ICombatState) }
+        );
+    }
+
+    static void Postfix(
+        HappyFlower __instance,
+        CombatSide side,
+        IReadOnlyList<Creature>? participants,
+        ICombatState? combatState)
+    {
+        if (TargetType == null || !TargetType.IsInstanceOfType(__instance))
+            return;
+
+        if (CombatManager.Instance == null || !CombatManager.Instance.IsInProgress)
+            return;
+
+        var ownerCreature = __instance.Owner?.Creature;
+        if (ownerCreature == null || participants == null)
+            return;
+
+        if (participants.Contains(ownerCreature))
+        {
+            if (TurnsSeenField?.GetValue(__instance) is int turnsSeen && turnsSeen == 0)
             {
                 RelicStatCache.RecordCustomStat(
-            __instance.Id.Entry,
-            new List<int> { 1 }
-        );
+                    __instance.Id.Entry,
+                    new List<int> { __instance.DynamicVars.Energy.IntValue }
+                );
             }
         }
     }

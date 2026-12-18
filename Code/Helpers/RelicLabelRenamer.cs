@@ -30,6 +30,9 @@ public static class RelicLabelRenamer
         { "CENTENNIAL_PUZZLE", 3 },
         { "STONE_CRACKER", 2 },
         { "STONE_HUMIDIFIER", 5},
+        {"EXERCISE_MAT", 6},
+        { "WHITTLING_KNIFE", 5},
+        { "TWINE", 4}
     };
 
     public static string GetAlternateLabel(string relicId, int value)
@@ -38,7 +41,7 @@ public static class RelicLabelRenamer
 
         if (string.IsNullOrWhiteSpace(locText))
         {
-            return ""; // Hide tooltip strings that are intentionally left blank or missing
+            return ""; 
         }
 
         int multiplier = relicMultipliers.TryGetValue(relicId, out int storedMultiplier)
@@ -50,7 +53,7 @@ public static class RelicLabelRenamer
         {
             return string.Format(locText, displayValue);
         }
-        catch (System.FormatException)
+        catch (FormatException)
         {
             return "";
         }
